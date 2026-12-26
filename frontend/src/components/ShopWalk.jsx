@@ -36,6 +36,7 @@ const CAPTIONS = [
 ];
 const TITLE_FADE = 0.14; // the opening text fades out over this much of the scroll
 const FOLLOW_MS = 45; // the footage eases onto the scroll position this fast; long enough to hide frame steps, short enough to feel attached
+const TEXT_FOLLOW_MS = 110; // the opening text eases more slowly: one wheel notch covers a third of its fade, which would show as a jump
 
 const resolve = (p) => (p.startsWith('/') || p.startsWith('http') ? p : BASE + p);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -196,9 +197,11 @@ export default function ShopWalk({ navigate }) {
       stage.current?.style.setProperty(name, s);
     };
     // The footage follows the scroll through one rAF loop with a very short
-    // ease (FOLLOW_MS) that only runs while it is catching up. The text,
-    // hand-off and pin read the real scroll position, so nothing lags.
+    // ease (FOLLOW_MS) that only runs while it is catching up. The opening text
+    // fades in the same loop. The hand-off and pin read the real scroll
+    // position, so nothing lags.
     let shown = 0;
+    let intro = 0; // how far the opening text has faded, 0..1
     let target = 0;
     let raf = 0;
     let last = 0;
@@ -208,9 +211,16 @@ export default function ShopWalk({ navigate }) {
       last = now;
       shown += (target - shown) * (1 - Math.exp(-dt / FOLLOW_MS));
       if (Math.abs(target - shown) < 0.0004) shown = target;
-      state.current.progress = shown;
-      draw();
-      if (shown !== target) raf = requestAnimationFrame(tick);
+      if (shown !== state.current.progress) {
+        state.current.progress = shown;
+        draw();
+      }
+      const introTarget = smooth(clamp01(target / TITLE_FADE));
+      intro += (introTarget - intro) * (1 - Math.exp(-dt / TEXT_FOLLOW_MS));
+      if (Math.abs(introTarget - intro) < 0.002) intro = introTarget;
+      setVar('--intro', intro);
+      stage.current?.classList.toggle('is-title-gone', intro === 1);
+      if (shown !== target || intro !== introTarget) raf = requestAnimationFrame(tick);
       else last = 0;
     };
     // Start the walkthrough at the very top of the page, under the top bar and
@@ -241,7 +251,6 @@ export default function ShopWalk({ navigate }) {
           // everything below runs without React re-renders or style writes unless something changes
           const exit = clamp01((p - WALK_END) / (1 - WALK_END));
           setVar('--exit', smooth(exit));
-          setVar('--intro', smooth(clamp01(p / TITLE_FADE)));
           setVar('--walk', clamp01(p / WALK_END));
           const on = exit < 0.45;
           if (on !== lastOver) {

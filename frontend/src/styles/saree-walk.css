@@ -149,15 +149,17 @@
   will-change: transform;
 }
 .ds-shopwalk__stage { --intro: 0; }
-/* the opening headline fades and lifts away as the first scroll begins */
+/* the opening headline fades and lifts away as the first scroll begins. Only opacity and
+   transform change, so the text is not redrawn on every frame (a changing blur made it flicker) */
 .ds-shopwalk__title.is-revealed {
   opacity: calc(1 - var(--intro));
   transform: translateY(calc(var(--intro) * -40px));
-  filter: blur(calc(var(--intro) * 4px));
+  will-change: opacity, transform;
   transition: none;
 }
+.ds-shopwalk__stage.is-title-gone .ds-shopwalk__title { visibility: hidden; }
 .ds-shopwalk__title:not(.is-revealed) { opacity: 0; transform: translateY(26px); }
-.ds-shopwalk__title.is-revealed > * { animation: ds-shopwalk-in 1s var(--ds-ease) both; }
+.ds-shopwalk__title.is-revealed > * { animation: ds-shopwalk-in 1s var(--ds-ease) backwards; }
 .ds-shopwalk__title.is-revealed > :nth-child(2) { animation-delay: 0.1s; }
 .ds-shopwalk__title.is-revealed > :nth-child(3) { animation-delay: 0.2s; }
 .ds-shopwalk__title.is-revealed > :nth-child(4) { animation-delay: 0.3s; }
