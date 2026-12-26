@@ -1,0 +1,46 @@
+.ds-policy {
+  padding-block: clamp(32px, 5vw, 64px);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.ds-policy > * {
+  max-width: 68ch;
+}
+.ds-policy section {
+  margin-top: 32px;
+}
+.ds-policy h2 {
+  margin-bottom: 8px;
+  font-family: var(--ds-font-display);
+  font-size: 24px;
+  font-weight: var(--ds-display-weight);
+  line-height: 1.25;
+}
+.ds-policy p + p,
+.ds-policy p + ul {
+  margin-top: 10px;
+}
+.ds-policy ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+.ds-policy li + li {
+  margin-top: 6px;
+}
+.ds-policy mark {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #ffe58a;
+  color: #3a2a00;
+}
+.ds-policy__draft {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ffe58a;
+  color: #3a2a00;
+  font-weight: 600;
+}
+.ds-policy__date {
+  opacity: 0.7;
+  font-size: 14px;
+}

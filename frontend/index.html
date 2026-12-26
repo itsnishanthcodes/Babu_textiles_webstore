@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon-babu.png" />
+    <link rel="apple-touch-icon" href="/babu-logo-192.png" />
+    <meta name="theme-color" content="#d7141a" />
+    <meta name="description" content="Babu Textiles, Rasipuram: sarees, kurtis, shirts, veshtis and kidswear for the whole family. Cash on delivery across India." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Babu Textiles | Textiles for the Whole Family, Rasipuram</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Allura&family=Archivo:wght@400;600;800&family=Archivo+Black&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        --font-editorial: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+      body {
+        font-family: var(--font-sans);
+      }
+      .font-display {
+        font-family: var(--font-display);
+      }
+      .font-editorial {
+        font-family: var(--font-editorial);
+      }
+    </style>
+    <!-- Razorpay SDK is loaded on demand by CheckoutPage (loadRazorpayScript) so it no longer blocks first paint. -->
+    <link rel="dns-prefetch" href="https://checkout.razorpay.com">
+    <!-- The scrollbar space is always reserved so the page never shifts sideways when the opening silk appears. -->
+    <style>html { scrollbar-gutter: stable; }</style>
+    <!-- Homepage walkthrough: fetch its frame list and opening frame early, so they are on screen before the silk leaves -->
+    <link rel="preload" href="/assets/shop-walk/walk.json" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="/assets/shop-walk/frames-d/f001.webp" as="fetch" crossorigin="anonymous" media="(min-aspect-ratio: 9/10)">
+    <link rel="preload" href="/assets/shop-walk/frames-m/f001.webp" as="fetch" crossorigin="anonymous" media="(max-aspect-ratio: 9/10)">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Glass loading layout (components/Glass.jsx)
+   The glass is painted on the <img> itself, so it always has the photo's own
+   size, shape and corners. !important: some frames switch off backgrounds and
+   animations on the photo inside them.
+   ========================================================================== */
+
+html[data-theme] {
+  --ds-glass:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0.26)),
+    linear-gradient(color-mix(in srgb, var(--ds-ink) 11%, transparent), color-mix(in srgb, var(--ds-gold) 14%, transparent));
+  --ds-glass-sheen: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  --ds-glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.45), inset 0 1px 14px rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme] :is(img[data-glass='loading'], img[data-glass='empty'], .ds-glass-line) {
+  background: var(--ds-glass-sheen) 100% 0 / 250% 100% no-repeat, var(--ds-glass) !important;
+  box-shadow: var(--ds-glass-edge) !important;
+  color: transparent;
+}
+html[data-theme] img:is([data-glass='loading'], [data-glass='empty']) {
+  filter: none !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+html[data-theme] :is(img[data-glass='loading'], .ds-glass-line) { animation: ds-glass-sheen 1.9s ease-in-out infinite !important; }
+.ds-glass-line { display: block; max-width: 100%; border-radius: 999px; }
+
+@keyframes ds-glass-sheen {
+  from { background-position: 100% 0, 0 0, 0 0; }
+  to { background-position: 0 0, 0 0, 0 0; }
+}
+
+/* the photo clears through the glass */
+html[data-theme] img[data-glass-fade]:not(.is-alt) { animation: ds-glass-clear 0.6s ease-out; }
+html[data-theme] .ds-weaves__img img[data-glass-fade] { animation: ds-glass-clear 0.6s ease-out, ds-weave-zoom 8s ease-out both; }
+@keyframes ds-glass-clear { from { opacity: 0.2; } }
+
+/* a card's second photo must not cover the first one before it is ready */
+html[data-theme] .ds-card .ds-card__media img.is-alt:is([data-glass='loading'], [data-glass='empty']) { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] :is(img[data-glass='loading'], .ds-glass-line, .ds-weaves__img img[data-glass-fade], img[data-glass-fade]:not(.is-alt)) { animation: none !important; }
+}

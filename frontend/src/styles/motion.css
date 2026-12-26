@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Motion and interaction layer
+   Shared timings, dialog motion, list and image reveals, keyboard focus, and
+   the one place that switches decorative motion off for people who asked for
+   less. Scoped to html[data-theme], so the admin panel is not affected.
+   ========================================================================== */
+
+html[data-theme] {
+  --ds-dur-fast: 0.18s;
+  --ds-dur-base: 0.32s;
+  --ds-dur-slow: 1.1s;
+  --ds-stagger: 45ms;
+  --ds-z-dialog: 50;
+  --ds-z-skip: 300;
+}
+
+/* ---------- dialogs: drawers, sheets and pop-ups ---------- */
+.ds-dialog { position: fixed; inset: 0; z-index: var(--ds-z-dialog); display: flex; overflow: hidden; }
+.ds-dialog__backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); animation: ds-dim var(--ds-dur-base) ease both; }
+.ds-dialog__panel { position: relative; min-width: 0; animation: ds-panel-in var(--ds-dur-base) var(--ds-ease) both; }
+.ds-dialog__panel:focus { outline: none; }
+.ds-dialog--right { justify-content: flex-end; --from: translateX(100%); }
+.ds-dialog--left { justify-content: flex-start; --from: translateX(-100%); }
+.ds-dialog--bottom { align-items: flex-end; --from: translateY(100%); }
+.ds-dialog--center { align-items: center; justify-content: center; padding: 16px; --from: translateY(18px) scale(0.97); --fade: 0; }
+.ds-dialog--top { align-items: flex-start; justify-content: center; padding: clamp(40px, 9vh, 80px) 16px 16px; --from: translateY(-18px) scale(0.98); --fade: 0; }
+/* separate keyframe names, so the exit restarts instead of continuing the entrance */
+.ds-dialog.is-closing .ds-dialog__backdrop { animation: ds-dim-out var(--ds-dur-fast) ease both; }
+.ds-dialog.is-closing .ds-dialog__panel { animation: ds-panel-out 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes ds-dim { from { opacity: 0; } }
+@keyframes ds-dim-out { to { opacity: 0; } }
+@keyframes ds-panel-in { from { transform: var(--from); opacity: var(--fade, 1); } }
+@keyframes ds-panel-out { to { transform: var(--from); opacity: var(--fade, 1); } }
+
+/* ---------- lists: items rise in one after another ---------- */
+.ds-stagger > * { animation: ds-rise 0.6s var(--ds-ease) backwards; }
+.ds-stagger > :nth-child(2) { animation-delay: var(--ds-stagger); }
+.ds-stagger > :nth-child(3) { animation-delay: calc(var(--ds-stagger) * 2); }
+.ds-stagger > :nth-child(4) { animation-delay: calc(var(--ds-stagger) * 3); }
+.ds-stagger > :nth-child(5) { animation-delay: calc(var(--ds-stagger) * 4); }
+.ds-stagger > :nth-child(6) { animation-delay: calc(var(--ds-stagger) * 5); }
+.ds-stagger > :nth-child(7) { animation-delay: calc(var(--ds-stagger) * 6); }
+.ds-stagger > :nth-child(n + 8) { animation-delay: calc(var(--ds-stagger) * 7); }
+@keyframes ds-rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* ---------- photos: uncovered from the top, like cloth being unrolled.
+   Use on a frame together with .ds-reveal, with the photo directly inside. ---------- */
+.ds-unroll.ds-reveal { opacity: 1; transform: none; }
+.ds-unroll > img { clip-path: inset(0 0 100% 0); transform: scale(1.08); transition: clip-path var(--ds-dur-slow) var(--ds-ease), transform 1.4s var(--ds-ease); }
+.ds-unroll.is-in > img { clip-path: inset(0); transform: none; }
+
+.ds-btn:active, .ds-chip:active { transform: scale(0.97); transition-duration: 0.1s; }
+
+/* ---------- product card: keyboard access ---------- */
+.ds-card__title a { color: inherit; text-decoration: none; }
+.ds-card:has(:focus-visible) .ds-card__quick { transform: none; }
+/* clip, not hidden: focusing a size button must not scroll the photo inside its frame */
+html[data-theme] .ds-card__media { overflow: clip; }
+/* the title is line-clamped and would cut its own ring, so the whole card shows it */
+.ds-card .ds-card__title a:focus-visible { outline: none; }
+.ds-card:has(.ds-card__title a:focus-visible) { outline: 2px solid var(--ds-accent); outline-offset: 6px; border-radius: var(--ds-radius-sm); }
+
+/* The phone buy bar stays on phones: theme.css sets display, which beats Tailwind's lg:hidden */
+@media (min-width: 1024px) { html[data-theme] .ds-buybar { display: none; } }
+
+/* ---------- keyboard focus ---------- */
+:where(html[data-theme]) :where(a, button, select, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 3px; }
+.ds-skip { position: fixed; left: 12px; top: 12px; z-index: var(--ds-z-skip); padding: 12px 18px; border-radius: 999px; background: var(--ds-ink); color: var(--ds-bg); font-weight: 700; font-size: 14px; transform: translateY(-200%); }
+.ds-skip:focus { transform: none; }
+main:focus { outline: none; }
+
+/* ---------- less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] :is(
+    .ds-dialog__backdrop, .ds-dialog__panel, .ds-stagger > *, .ds-drawer-menu,
+    .ds-fabrics__track, .ds-festive__strip, .ds-visit__art img, .ds-shopwalk__cue svg,
+    .animate-marquee, .animate-float, .animate-pulse, .animate-pulse-glow, .animate-cart-pop,
+    .ds-card__heart svg
+  ) { animation: none !important; }
+  html[data-theme] .shimmer-effect::after { display: none; }
+  .ds-unroll > img { clip-path: none; transform: none; transition: none; }
+  html[data-theme] :is(.ds-card__media, .ds-card__media img, .ds-btn, .ds-btn svg, .ds-chip, .ds-logo img, .ds-mega, .ds-mega__feature img, .ds-buybar, .ds-card__quick) { transition-duration: 0.01ms; }
+  html[data-theme] .ds-card:hover .ds-card__media img { transform: none; }
+}
