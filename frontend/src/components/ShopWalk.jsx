@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createFrameSequence } from '../lib/frameSequence';
+import { introPlaying } from './SareeIntro';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -178,6 +179,31 @@ export default function ShopWalk({ navigate }) {
       state.current.set = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The headline rises in once when the page opens, after the silk (if any) has gone. Started from
+  // here and not from CSS: pinning moves the stage in the page a few times while it loads, and each
+  // move restarts CSS animations, which made the headline flash.
+  useLayoutEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const lines = [...(stage.current?.querySelectorAll('.ds-shopwalk__title > *') || [])];
+    const rises = lines.map((line, i) =>
+      line.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], {
+        duration: 1000,
+        delay: i * 100,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        fill: 'backwards',
+      })
+    );
+    const play = () => rises.forEach((r) => r.play());
+    if (introPlaying()) {
+      rises.forEach((r) => r.pause());
+      window.addEventListener('ds-intro-done', play, { once: true });
+    }
+    return () => {
+      window.removeEventListener('ds-intro-done', play);
+      rises.forEach((r) => r.cancel());
+    };
   }, []);
 
   // Scroll scrub
